@@ -13,7 +13,7 @@ module WebhookFpl
     def webhook_fpl_on_create_commit
       Rails.logger.info "WebhookFpl::ModelHook: #{self.class.name} created with ID #{self.id}"
       project_id = nil
-      if self.class.name == 'Issue' || self.class.name == 'Webhook'
+      if self.class.name == 'Issue' || self.class.name == 'WebhookFpl::Webhook'
         project_id = self.project_id
       elsif self.class.name == 'Journal' && self.journalized_type == 'Issue'
         project_id = self.journalized.project_id
@@ -22,9 +22,9 @@ module WebhookFpl
       end
       Rails.logger.info "WebhookFpl::ModelHook: Project ID is #{project_id}"
 
-      webhooks = Webhook.where(project_id: project_id, active: true)
+      webhooks = WebhookFpl::Webhook.where(project_id: project_id, active: true)
       webhooks.each do |webhook|
-        NotifyJob.perform_later(
+        WebhookFpl::NotifyJob.perform_later(
           webhook,
           self.class.name,
           self.id
@@ -35,9 +35,9 @@ module WebhookFpl
     def webhook_fpl_on_destroy_commit
       Rails.logger.info "WebhookFpl::ModelHook: #{self.class.name} destroyed with ID #{self.id}"
 
-      webhooks = Webhook.where(project_id: self.project_id, active: true)
+      webhooks = WebhookFpl::Webhook.where(project_id: self.project_id, active: true)
       webhooks.each do |webhook|
-        NotifyJob.perform_later(
+        WebhookFpl::NotifyJob.perform_later(
           webhook,
           self.class.name,
           self.to_json,

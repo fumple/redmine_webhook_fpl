@@ -5,5 +5,7 @@
 #get 'webhooks/:id/update', to: 'webhooks#update'
 #patch 'webhooks/:id', to: 'webhooks#update_submit'
 #delete 'webhooks/:id/delete', to: 'webhooks#delete'
-resources :webhooks
-post 'webhooks/:id/test', to: 'webhooks#test_webhook'
+namespace :webhook_fpl do
+    resources :webhooks
+    post 'webhooks/:id/test', to: 'webhooks#test_webhook'
+end
